@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+packages/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+*.cache
+
+# OS
+.DS_Store
+Thumbs.db
