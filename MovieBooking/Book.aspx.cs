@@ -1,20 +1,48 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Linq;
 using System.Web.UI;
-using System.Web.UI.WebControls;
 using MovieBooking.Helpers;
 
 namespace MovieBooking
 {
+    /// <summary>One day's shows on the booking page.</summary>
+    public class ShowDay
+    {
+        public int Index { get; set; }
+        public string Label { get; set; }
+        public string Date { get; set; }
+        public string TabName { get; set; }
+        public string DayNumber { get; set; }
+        public string Month { get; set; }
+        public List<ShowSlot> Shows { get; set; }
+    }
+
+    /// <summary>One show time chip on the booking page.</summary>
+    public class ShowSlot
+    {
+        public int Id { get; set; }
+        public string Time { get; set; }
+        public string Screen { get; set; }
+        public int Left { get; set; }
+        public string Summary { get; set; }
+        public bool Selected { get; set; }
+    }
+
     public partial class Book : Page
     {
         protected const int MaxSeats = 10;
 
         private int _movieId;
         protected string PosterUrl = string.Empty;
-        protected string PricePerSeat = "0";
+        protected string MovieTitle, MovieRating, MovieMeta, MovieSynopsis;
+        protected string PricePerSeat = "0", PriceLabel, TotalLabel;
+        protected int SelectedSeats = 2;
+        private decimal _price;
+        private int _selectedShowId;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -25,11 +53,22 @@ namespace MovieBooking
                 return;
             }
 
-            if (!IsPostBack)
+            if (IsPostBack)
             {
-                for (int i = 1; i <= MaxSeats; i++) ddlSeats.Items.Add(new ListItem(i.ToString(), i.ToString()));
+                // Keep the visitor's choices if the page is shown again with an error.
+                int.TryParse(Request.Form["show"], out _selectedShowId);
+                int seats;
+                if (int.TryParse(Request.Form["seats"], out seats) && seats >= 1 && seats <= MaxSeats) SelectedSeats = seats;
+            }
+            else
+            {
                 LoadShows();
             }
+        }
+
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            TotalLabel = Format.Money(_price * SelectedSeats);
         }
 
         private bool LoadMovie()
@@ -43,15 +82,15 @@ namespace MovieBooking
                 {
                     if (!r.Read()) return false;
 
-                    decimal price = r.GetDecimal(4);
-                    litTitle.Text = r.GetString(0);
-                    litRating.Text = r.GetString(2);
-                    litMeta.Text = r.GetString(1) + " · " + Format.Duration(r.GetInt32(3)) + " · " + Format.Money(price) + " per seat";
-                    litSynopsis.Text = r.GetString(5);
+                    _price = r.GetDecimal(4);
+                    MovieTitle = r.GetString(0);
+                    MovieRating = r.GetString(2);
+                    MovieMeta = r.GetString(1) + " · " + Format.Duration(r.GetInt32(3));
+                    MovieSynopsis = r.GetString(5);
                     PosterUrl = Format.PosterUrl(this, r.GetString(6));
-                    PricePerSeat = price.ToString(CultureInfo.InvariantCulture);
-                    litTotal.Text = Format.Money(price);
-                    Title = r.GetString(0) + " · Movie Booking";
+                    PricePerSeat = _price.ToString(CultureInfo.InvariantCulture);
+                    PriceLabel = Format.Money(_price);
+                    Title = MovieTitle + " · Movie Booking";
                     return true;
                 }
             }
@@ -59,7 +98,7 @@ namespace MovieBooking
 
         private void LoadShows()
         {
-            ddlShows.Items.Clear();
+            var slots = new List<KeyValuePair<DateTime, ShowSlot>>();
             using (SqlConnection con = Db.Open())
             using (var cmd = new SqlCommand(@"
                 SELECT Id, ShowDateTime, Screen, AvailableSeats
@@ -72,26 +111,58 @@ namespace MovieBooking
                 {
                     while (r.Read())
                     {
-                        string text = Format.ShowTime(r.GetDateTime(1)) + " · " + r.GetString(2) + " · " + r.GetInt32(3) + " seats left";
-                        ddlShows.Items.Add(new ListItem(text, r.GetInt32(0).ToString()));
+                        DateTime when = r.GetDateTime(1);
+                        slots.Add(new KeyValuePair<DateTime, ShowSlot>(when, new ShowSlot
+                        {
+                            Id = r.GetInt32(0),
+                            Time = Format.Time(when),
+                            Screen = r.GetString(2),
+                            Left = r.GetInt32(3),
+                            Summary = Format.FriendlyDateTime(when) + " · " + r.GetString(2)
+                        }));
                     }
                 }
             }
 
-            bool any = ddlShows.Items.Count > 0;
-            pnlForm.Visible = any;
-            phNoShows.Visible = !any;
+            if (slots.Count > 0)
+            {
+                ShowSlot selected = slots.Select(s => s.Value).FirstOrDefault(s => s.Id == _selectedShowId)
+                                    ?? slots[0].Value;
+                selected.Selected = true;
+            }
+
+            var india = CultureInfo.GetCultureInfo("en-IN");
+            List<ShowDay> days = slots
+                .GroupBy(s => s.Key.Date)
+                .Select((g, i) => new ShowDay
+                {
+                    Index = i,
+                    Label = Format.FriendlyDay(g.Key),
+                    Date = g.Key.ToString("ddd d MMM", india),
+                    TabName = g.Key == DateTime.Today ? "Today" : g.Key.ToString("ddd", india),
+                    DayNumber = g.Key.Day.ToString(),
+                    Month = g.Key.ToString("MMM", india),
+                    Shows = g.Select(s => s.Value).ToList()
+                })
+                .ToList();
+            rptDays.DataSource = days;
+            rptDays.DataBind();
+            rptDayTabs.DataSource = days;
+            rptDayTabs.DataBind();
+
+            phBooking.Visible = slots.Count > 0;
+            phNoShows.Visible = slots.Count == 0;
         }
 
         protected void btnBook_Click(object sender, EventArgs e)
         {
             int showId, seats;
-            if (!int.TryParse(ddlShows.SelectedValue, out showId))
+            if (!int.TryParse(Request.Form["show"], out showId))
             {
                 ShowError("Pick a show.");
                 return;
             }
-            if (!int.TryParse(ddlSeats.SelectedValue, out seats) || seats < 1 || seats > MaxSeats)
+            if (!int.TryParse(Request.Form["seats"], out seats) || seats < 1 || seats > MaxSeats)
             {
                 ShowError("Pick between 1 and " + MaxSeats + " seats.");
                 return;
@@ -131,7 +202,6 @@ namespace MovieBooking
                 {
                     tx.Rollback();
                     ShowError("Sorry, that show doesn't have " + seats + " free seat" + (seats == 1 ? "" : "s") + " any more. Pick another show or fewer seats.");
-                    LoadShows();
                     return;
                 }
 
@@ -162,6 +232,7 @@ namespace MovieBooking
         {
             lblMsg.Text = Server.HtmlEncode(text);
             lblMsg.Visible = true;
+            LoadShows();   // fresh seat counts, keeping the visitor's choices
         }
     }
 }

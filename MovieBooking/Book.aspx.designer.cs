@@ -8,15 +8,10 @@ namespace MovieBooking
 {
     public partial class Book
     {
-        protected global::System.Web.UI.WebControls.Literal litTitle;
-        protected global::System.Web.UI.WebControls.Literal litRating;
-        protected global::System.Web.UI.WebControls.Literal litMeta;
-        protected global::System.Web.UI.WebControls.Literal litSynopsis;
         protected global::System.Web.UI.WebControls.Label lblMsg;
-        protected global::System.Web.UI.WebControls.Panel pnlForm;
-        protected global::System.Web.UI.WebControls.DropDownList ddlShows;
-        protected global::System.Web.UI.WebControls.DropDownList ddlSeats;
-        protected global::System.Web.UI.WebControls.Literal litTotal;
+        protected global::System.Web.UI.WebControls.PlaceHolder phBooking;
+        protected global::System.Web.UI.WebControls.Repeater rptDayTabs;
+        protected global::System.Web.UI.WebControls.Repeater rptDays;
         protected global::System.Web.UI.WebControls.Button btnBook;
         protected global::System.Web.UI.WebControls.PlaceHolder phNoShows;
     }

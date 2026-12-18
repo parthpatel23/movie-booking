@@ -8,10 +8,10 @@ Sign up, browse what's showing, pick a show and number of seats, and see all you
 ## Features
 
 - **Accounts** – sign up and log in; passwords are hashed, never stored as plain text
-- **Now showing** – movie cards with poster, genre, rating, running time, price and number of upcoming shows
-- **Booking** – choose a show (date, time, screen, seats left) and 1–10 seats, with a live total
+- **Now showing** – a "next up" banner, genre filters, and poster cards with rating, running time, next show and price
+- **Booking** – pick a day, then a show time (screen and seats left), then 1–10 seats, with a live booking summary
 - **Seat safety** – seats are reserved in a single SQL statement, so two people can't book the same last seats
-- **My tickets** – upcoming tickets first, past shows faded, the newest booking highlighted
+- **My tickets** – ticket-style cards with a countdown ("Starts in 2 hrs"), split into upcoming and past
 - **Responsive** – works on phones as well as desktops
 
 ## Screenshots
@@ -20,9 +20,9 @@ Sign up, browse what's showing, pick a show and number of seats, and see all you
 |---|---|
 | ![Booking](screenshots/book.png) | ![My tickets](screenshots/tickets.png) |
 
-| Log in | Mobile |
+| Sign up | Mobile |
 |---|---|
-| ![Log in](screenshots/login.png) | ![Mobile booking](screenshots/mobile-book.png) |
+| ![Sign up](screenshots/register.png) | ![Mobile booking](screenshots/mobile-book.png) |
 
 ## Security
 

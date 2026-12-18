@@ -60,6 +60,16 @@ namespace MovieBooking
             if (signedIn) litUserName.Text = Auth.CurrentUserName(Context);
         }
 
+        /// <summary>"is-active" when the current page is one of the given pages.</summary>
+        protected string NavClass(params string[] pages)
+        {
+            string current = System.IO.Path.GetFileName(Request.Path);
+            if (current.Length == 0) current = "Movies.aspx";   // site root shows the movies page
+            foreach (string p in pages)
+                if (string.Equals(p, current, StringComparison.OrdinalIgnoreCase)) return "is-active";
+            return string.Empty;
+        }
+
         protected void btnLogout_Click(object sender, EventArgs e)
         {
             Auth.SignOut();

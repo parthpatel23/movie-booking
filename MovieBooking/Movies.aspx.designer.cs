@@ -8,6 +8,8 @@ namespace MovieBooking
 {
     public partial class Movies
     {
+        protected global::System.Web.UI.WebControls.PlaceHolder phHero;
+        protected global::System.Web.UI.WebControls.Repeater rptGenres;
         protected global::System.Web.UI.WebControls.Repeater rptMovies;
         protected global::System.Web.UI.WebControls.PlaceHolder phEmpty;
     }

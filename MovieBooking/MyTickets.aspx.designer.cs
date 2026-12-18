@@ -9,7 +9,10 @@ namespace MovieBooking
     public partial class MyTickets
     {
         protected global::System.Web.UI.WebControls.Label lblMsg;
-        protected global::System.Web.UI.WebControls.Repeater rptTickets;
+        protected global::System.Web.UI.WebControls.PlaceHolder phUpcoming;
+        protected global::System.Web.UI.WebControls.Repeater rptUpcoming;
+        protected global::System.Web.UI.WebControls.PlaceHolder phPast;
+        protected global::System.Web.UI.WebControls.Repeater rptPast;
         protected global::System.Web.UI.WebControls.PlaceHolder phEmpty;
     }
 }

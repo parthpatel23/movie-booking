@@ -2,6 +2,15 @@
 
 <asp:Content ID="Main" ContentPlaceHolderID="MainContent" runat="server">
     <section class="auth">
+        <div class="auth-art" aria-hidden="true">
+            <div class="auth-stack">
+                <img class="p1" src="Content/posters/paper-kites.jpg" alt="" width="400" height="600" />
+                <img class="p2" src="Content/posters/midnight-ledger.jpg" alt="" width="400" height="600" />
+                <img class="p3" src="Content/posters/last-monsoon.jpg" alt="" width="400" height="600" />
+            </div>
+            <p class="auth-tagline">Join in under a minute.</p>
+            <p class="muted">Pick a movie, pick a show, done.</p>
+        </div>
         <div class="auth-card">
             <h1>Create an account</h1>
             <p class="muted">It takes a few seconds. Then pick a movie and a show.</p>

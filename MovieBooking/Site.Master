@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title></title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" runat="server" />
-    <link rel="stylesheet" href="~/Content/site.css?v=2" runat="server" />
+    <link rel="stylesheet" href="~/Content/site.css?v=6" runat="server" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -19,13 +19,13 @@
                 </a>
                 <nav class="nav">
                     <asp:PlaceHolder ID="phUser" runat="server" Visible="false">
-                        <a href="Movies.aspx">Movies</a>
-                        <a href="MyTickets.aspx">My Tickets</a>
+                        <a href="Movies.aspx" class="<%: NavClass("Movies.aspx", "Book.aspx") %>">Movies</a>
+                        <a href="MyTickets.aspx" class="<%: NavClass("MyTickets.aspx") %>">My Tickets</a>
                         <span class="hello">Hi, <asp:Literal ID="litUserName" runat="server" Mode="Encode" /></span>
                         <asp:Button ID="btnLogout" runat="server" Text="Log out" CssClass="btn btn-ghost btn-sm" OnClick="btnLogout_Click" CausesValidation="false" />
                     </asp:PlaceHolder>
                     <asp:PlaceHolder ID="phGuest" runat="server">
-                        <a href="Login.aspx">Log in</a>
+                        <a href="Login.aspx" class="<%: NavClass("Login.aspx") %>">Log in</a>
                         <a class="btn btn-primary btn-sm" href="Register.aspx">Sign up</a>
                     </asp:PlaceHolder>
                 </nav>
@@ -37,9 +37,10 @@
         </main>
 
         <footer class="wrap footer">
-            ASP.NET Web Forms · C# · SQL Server
+            <span>Movie Booking · a demo cinema</span>
+            <span>ASP.NET Web Forms · C# · SQL Server</span>
         </footer>
     </form>
-    <script src="<%: ResolveUrl("~/Content/app.js?v=1") %>"></script>
+    <script src="<%: ResolveUrl("~/Content/app.js?v=3") %>"></script>
 </body>
 </html>

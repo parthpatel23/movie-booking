@@ -2,6 +2,15 @@
 
 <asp:Content ID="Main" ContentPlaceHolderID="MainContent" runat="server">
     <section class="auth">
+        <div class="auth-art" aria-hidden="true">
+            <div class="auth-stack">
+                <img class="p1" src="Content/posters/neon-harbor.jpg" alt="" width="400" height="600" />
+                <img class="p2" src="Content/posters/static-hearts.jpg" alt="" width="400" height="600" />
+                <img class="p3" src="Content/posters/iron-orchard.jpg" alt="" width="400" height="600" />
+            </div>
+            <p class="auth-tagline">Your seat is waiting.</p>
+            <p class="muted">Book in seconds, skip the queue.</p>
+        </div>
         <div class="auth-card">
             <h1>Welcome back</h1>
             <p class="muted">Log in to book seats and see your tickets.</p>
